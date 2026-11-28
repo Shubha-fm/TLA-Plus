@@ -1,5 +1,5 @@
 ------------------------ MODULE CoinCollectionRace ------------------------
-EXTENDS Naturals
+EXTENDS Naturals, FiniteSets
 
 Players == {"P1", "P2"}
 Coins == {"a", "b", "c"}
