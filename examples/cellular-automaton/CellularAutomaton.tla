@@ -1,5 +1,5 @@
 ------------------------ MODULE CellularAutomaton ------------------------
-EXTENDS Naturals
+EXTENDS Naturals, FiniteSets
 
 Cells == 1..5
 VARIABLES alive, generation
