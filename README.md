@@ -116,6 +116,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 100 | [dungeon-key-door](examples/dungeon-key-door) | `DungeonKeyDoor` | Unlock a dungeon door only after obtaining its key | `TypeOK`, `DoorNeedsKey`, `ExitNeedsOpenDoor` |
 | 101 | [guess-the-number](examples/guess-the-number) | `GuessTheNumber` | Provide higher/lower feedback within bounded attempts | `TypeOK`, `WinHasCorrectFeedback`, `LossUsesAllGuesses` |
 | 102 | [bridge-crossing-torch](examples/bridge-crossing-torch) | `BridgeCrossingTorch` | Carry a torch across a bridge with at most two people per crossing | `TypeOK`, `TorchWithSomeone` |
+| 103 | [mini-battleship](examples/mini-battleship) | `MiniBattleship` | Fire at a four-cell board with a hidden two-cell ship | `TypeOK`, `HitsExactlyShotShips`, `NoDuplicateShots` |
+| 104 | [mini-blackjack](examples/mini-blackjack) | `MiniBlackjack` | Draw bounded card values and stand or bust | `TypeOK`, `BustExceedsLimit`, `PlayingBelowLimit` |
+| 105 | [cellular-automaton](examples/cellular-automaton) | `CellularAutomaton` | Evolve a five-cell binary automaton using neighbor counts | `TypeOK`, `BoundedGeneration` |
+| 106 | [sokoban-mini](examples/sokoban-mini) | `SokobanMini` | Move a player and push one crate along a five-cell corridor | `TypeOK`, `NoOverlap` |
+| 107 | [turn-based-arena](examples/turn-based-arena) | `TurnBasedArena` | Alternate attacks until a player has zero health | `TypeOK`, `WinnerDefeatedOpponent`, `NoDoubleKnockout` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -150,39 +155,39 @@ cd examples/two-phase-commit
 java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 ```
 
-## Game and puzzle TLA+ specifications (examples 83–102)
+## Game and puzzle TLA+ specifications (examples 83–107)
 
-Twenty examples illustrate finite-state game rules, puzzles, and safety invariants. Examples 83–97 include Tic-Tac-Toe, Nim, Maze Escape, Rock-Paper-Scissors, Treasure Hunt, Monty Hall, River Crossing, Connect Three, Dice Race, Tower of Hanoi, Lights Out, Mastermind, Sliding Tile, Memory Pair, and Simon Sequence.
+Twenty-five finite-state game and puzzle examples are available. Earlier models include Tic-Tac-Toe, Nim, Maze Escape, Rock-Paper-Scissors, Treasure Hunt, Monty Hall, River Crossing, Connect Three, Dice Race, Tower of Hanoi, Lights Out, Mastermind, Sliding Tile, Memory Pair, Simon Sequence, Minesweeper, Coin Collection, Dungeon Key Door, Guess the Number, and Bridge Crossing.
 
-The latest five additions are:
+The newest models are:
 
-| Example | Model | Key property |
+| Example | Model | Main checked property |
 |---|---|---|
-| 98 | Minesweeper Mini | A won game reveals all non-mine cells; losing requires revealing a mine |
-| 99 | Coin Collection Race | Scores plus remaining coins always equal the initial coin count |
-| 100 | Dungeon Key Door | Opening the locked door requires the key |
-| 101 | Guess the Number | A win requires correct feedback and a loss exhausts guesses |
-| 102 | Bridge Crossing Torch | The torch remains on a bank containing at least one person |
+| 103 | Mini Battleship | Hits are exactly the intersection of shots and ship cells |
+| 104 | Mini Blackjack | A bust occurs only above the simplified score limit |
+| 105 | Cellular Automaton | A finite binary system evolves for at most four generations |
+| 106 | Sokoban Mini | Player and crate never occupy the same cell |
+| 107 | Turn-Based Arena | The declared winner has defeated the opponent |
 
-Each example includes a TLA+ source (`.tla`) and matching TLC configuration (`.cfg`).
+Each folder contains a `.tla` TLA+ specification and a `.cfg` configuration for TLC.
 
-From the repository root, run Minesweeper:
-
-```bash
-cd examples/minesweeper-mini
-java -cp "$TLA_TOOLS" tlc2.TLC -config MinesweeperMini.cfg MinesweeperMini.tla
-```
-
-From the repository root, run Bridge Crossing:
+To check Mini Battleship from the repository root:
 
 ```bash
-cd examples/bridge-crossing-torch
-java -cp "$TLA_TOOLS" tlc2.TLC -config BridgeCrossingTorch.cfg BridgeCrossingTorch.tla
+cd examples/mini-battleship
+java -cp "$TLA_TOOLS" tlc2.TLC -config MiniBattleship.cfg MiniBattleship.tla
 ```
 
-These models represent game rules rather than interactive graphics. Minesweeper uses a fixed mine position on four cells. Coin Collection has three coins and two players. Dungeon Key Door has four rooms. Guess the Number draws from four possible numbers. Bridge Crossing has three people and models the torch and crossing capacity, but not individual crossing times.
+To check the Turn-Based Arena, start again from the repository root:
 
-**Verification status:** GitHub commits succeeded. TLC has not been executed for examples 98–102 in this update. The checked invariants do not establish reachability, fairness, or liveness unless separately tested.
+```bash
+cd examples/turn-based-arena
+java -cp "$TLA_TOOLS" tlc2.TLC -config TurnBasedArena.cfg TurnBasedArena.tla
+```
+
+These are **formal rule models**, not interactive graphical games. Battleship uses a single two-cell ship on a four-cell board. Blackjack uses simplified card values and a score limit of 10 rather than casino rules. The cellular automaton uses one-dimensional neighbor counting. Sokoban uses a one-dimensional corridor without obstacles, and the arena uses deterministic single-point attacks. The checked invariants do not establish winning strategies, eventual completion, or suitability for real systems.
+
+**Verification status:** GitHub commits confirm that the sources and configurations were uploaded. TLC has not been executed for examples 103–107 as part of this update; no TLC PASS is claimed.
 
 ## Specification pattern
 
