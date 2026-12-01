@@ -1,5 +1,5 @@
 -------------------------- MODULE WordGuessGame --------------------------
-EXTENDS Naturals
+EXTENDS Naturals, FiniteSets
 
 Letters == {"A", "B", "C"}
 Words == [1..2 -> Letters]
