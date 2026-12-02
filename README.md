@@ -131,6 +131,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 115 | [capture-the-flag-mini](examples/capture-the-flag-mini) | `CaptureTheFlagMini` | Carry an opposing flag home on a one-dimensional map | `TypeOK`, `WinnerCarriedFlag`, `WinnerAtHome` |
 | 116 | [sealed-bid-auction](examples/sealed-bid-auction) | `SealedBidAuction` | Submit bids from three players and award to a highest bid | `TypeOK`, `WinnerHasTopBid`, `AwardOnlyAfterBids` |
 | 117 | [cooperative-door-puzzle](examples/cooperative-door-puzzle) | `CooperativeDoorPuzzle` | Require two switches to unlock a door and allow escape | `TypeOK`, `EscapeRequiresOpen`, `OpenedWithBothPressed` |
+| 118 | [chess-pawn-race](examples/chess-pawn-race) | `ChessPawnRace` | Alternate pawn advances toward promotion on a short track | `TypeOK`, `WinnerAtPromotion` |
+| 119 | [potion-crafting-game](examples/potion-crafting-game) | `PotionCraftingGame` | Collect ingredients and craft a potion with required materials | `TypeOK`, `CraftConsumesIngredients` |
+| 120 | [escape-room-combination](examples/escape-room-combination) | `EscapeRoomCombination` | Solve a three-dial combination to unlock an escape door | `TypeOK`, `OpenedOnlyWithCode`, `EscapeRequiresOpen` |
+| 121 | [atomic-item-trade](examples/atomic-item-trade) | `AtomicItemTrade` | Require both players to agree before swapping two items | `TypeOK`, `ItemConservation`, `ExclusiveOwnership`, `TradeRequiresBothOffers` |
+| 122 | [portal-maze-game](examples/portal-maze-game) | `PortalMazeGame` | Navigate a blocked corridor using a one-time portal | `TypeOK`, `AvoidWalls`, `FinishAtExit`, `BeyondWallNeedsPortal` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -165,39 +170,39 @@ cd examples/two-phase-commit
 java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 ```
 
-## Game and puzzle TLA+ specifications (examples 83–117)
+## Game and puzzle TLA+ specifications (examples 83–122)
 
-Thirty-five small finite-state examples illustrate game rules, puzzles, cooperative actions and safety invariants. Examples 83–112 include Tic-Tac-Toe, Nim, Maze Escape, Monty Hall, River Crossing, Sudoku, Word Guess, and multiplayer lobby systems.
+The repository contains forty finite-state game and puzzle examples. The five newest models cover turn-based pawn racing, crafting resources, escape-room codes, two-party item trading, and portal-based maze navigation.
 
-### Latest additions (113–117)
+### Latest additions (118–122)
 
-| Example | Model | Safety properties |
+| Example | Model | Main invariant |
 |---|---|---|
-| 113 | Water Jug Puzzle | Jug contents stay within their capacities |
-| 114 | Knight Move Puzzle | Knight visits only board squares and does not revisit a square |
-| 115 | Capture the Flag Mini | A declared winner must carry the flag and be at home |
-| 116 | Sealed Bid Auction | The winning bid is no smaller than any competing bid |
-| 117 | Cooperative Door Puzzle | Escape requires an open door and unlocking requires both switches |
+| 118 | Chess Pawn Race | Any declared winner occupies its promotion square |
+| 119 | Potion Crafting Game | A crafted potion has consumed its required ingredients |
+| 120 | Escape Room Combination | Door opening requires the correct three-digit code |
+| 121 | Atomic Item Trade | Items remain conserved and exclusive to one player |
+| 122 | Portal Maze Game | Reaching the far side requires using the portal and avoids blocked rooms |
 
-Each new example includes a TLA+ specification (`.tla`) and a TLC configuration (`.cfg`).
+Each directory contains a TLA+ specification (`.tla`) and a TLC configuration (`.cfg`).
 
-From the repository root, run Water Jug Puzzle:
-
-```bash
-cd examples/water-jug-puzzle
-java -cp "$TLA_TOOLS" tlc2.TLC -config WaterJugPuzzle.cfg WaterJugPuzzle.tla
-```
-
-From the repository root, run the cooperative door example:
+To check Escape Room Combination from the repository root:
 
 ```bash
-cd examples/cooperative-door-puzzle
-java -cp "$TLA_TOOLS" tlc2.TLC -config CooperativeDoorPuzzle.cfg CooperativeDoorPuzzle.tla
+cd examples/escape-room-combination
+java -cp "$TLA_TOOLS" tlc2.TLC -config EscapeRoomCombination.cfg EscapeRoomCombination.tla
 ```
 
-**Scope:** These are finite educational rule models rather than playable graphical games. Water Jug models capacities of three and five without measurement error. The knight explores an abstract four-by-four board. Capture the Flag uses two players on a one-dimensional path and omits tagging and blocking. Sealed Bid Auction treats bids as visible state without cryptographic secrecy or monetary transactions, and ties may be awarded nondeterministically. Cooperative Door models atomic switch presses and no network delays. Invariants are safety checks, not proofs of goal reachability or fairness.
+To check Atomic Item Trade, start again from the repository root:
 
-**Verification status:** The files were committed to GitHub, but TLC has not been run for examples 113–117 in this update. Formal verification remains pending until TLC results are recorded.
+```bash
+cd examples/atomic-item-trade
+java -cp "$TLA_TOOLS" tlc2.TLC -config AtomicItemTrade.cfg AtomicItemTrade.tla
+```
+
+**Modeling scope:** These are formal rule models, not graphical playable games. Chess Pawn Race models abstract promotion on a four-square track, not full chess rules. Potion Crafting uses one recipe and three ingredient types. Escape Room uses three dials and no time constraints. Atomic Item Trade models an immediate all-or-nothing swap after both offers, not a distributed exchange or crash recovery. Portal Maze models a fixed six-room line with one blocked room and a one-time portal. Safety invariants alone do not establish liveness, fairness, or reachability of a winning state.
+
+**Verification status:** GitHub commits confirm the new source and configuration files were uploaded. TLC has not yet been executed for examples 118–122. Do not claim model-checking PASS without a recorded TLC run.
 
 ## Specification pattern
 
