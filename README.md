@@ -146,6 +146,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 130 | [survival-camp-game](examples/survival-camp-game) | `SurvivalCampGame` | Forage, eat, and build a shelter within bounded resources | `TypeOK`, `ResourcesNonnegative` |
 | 131 | [team-quest-voting](examples/team-quest-voting) | `TeamQuestVoting` | Decide a three-player quest by majority without duplicate voting | `TypeOK`, `NoDoubleVoting`, `ApprovalHasMajority`, `ClosedMeansAllVoted` |
 | 132 | [keycard-access-puzzle](examples/keycard-access-puzzle) | `KeycardAccessPuzzle` | Collect two keycards and unlock doors in sequence | `TypeOK`, `RedDoorRequiresCard`, `BlueDoorRequiresCard`, `EscapeRequiresDoors` |
+| 133 | [trap-disarm-puzzle](examples/trap-disarm-puzzle) | `TrapDisarmPuzzle` | Collect the necessary clue and tool before disarming a trap and escaping | `TypeOK`, `DisarmNeedsPreparation`, `SafeExit` |
+| 134 | [turn-based-shop-game](examples/turn-based-shop-game) | `TurnBasedShopGame` | Alternate item purchases using bounded coins and stock | `TypeOK`, `ItemConservation`, `NoNegativeCoins` |
+| 135 | [rescue-rover-mission](examples/rescue-rover-mission) | `RescueRoverMission` | Rescue a target and return on a limited battery budget | `TypeOK`, `EnoughBatteryToReturn`, `MissionCompletedSafely` |
+| 136 | [treasure-weight-limit](examples/treasure-weight-limit) | `TreasureWeightLimit` | Pick and deposit treasure while respecting a carrying limit | `TypeOK`, `WithinCapacity`, `NoDuplicateOwnership` |
+| 137 | [quiz-game-scoreboard](examples/quiz-game-scoreboard) | `QuizGameScoreboard` | Alternate quiz answers while maintaining a bounded scoreboard | `TypeOK`, `ScoreBound`, `NoExtraAnswers` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -180,39 +185,39 @@ cd examples/two-phase-commit
 java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 ```
 
-## Game and puzzle TLA+ specifications (examples 83–132)
+## Game and puzzle TLA+ specifications (examples 83–137)
 
-The repository contains fifty finite-state game and puzzle models. The five latest examples cover a small Nonogram, domino chains, survival resources, team voting, and keycard access control.
+The repository now contains fifty-five finite-state game, puzzle and mission examples. The newest five models introduce trap disarming, shop inventories, rover rescue missions, weight-limited treasure collection, and quiz scorekeeping.
 
-### Latest additions (128–132)
+### Latest additions (133–137)
 
-| Example | Model | Checked safety property |
+| Example | Model | Safety invariant |
 |---|---|---|
-| 128 | Nonogram Mini | No row or column has more than one filled square |
-| 129 | Domino Chain Game | Tiles are played at most once and endpoints match |
-| 130 | Survival Camp Game | Food and energy stay within fixed nonnegative bounds |
-| 131 | Team Quest Voting | Each player votes once and a quest requires majority approval |
-| 132 | Keycard Access Puzzle | Doors require their keycards and must open in order before escape |
+| 133 | Trap Disarm Puzzle | Escape requires a disarmed trap; disarming requires a clue and tool |
+| 134 | Turn-Based Shop Game | Items stay accounted for and coins never become negative |
+| 135 | Rescue Rover Mission | The rover retains enough energy for its return and finishes at home |
+| 136 | Treasure Weight Limit | Carried items stay within capacity and are never both carried and deposited |
+| 137 | Quiz Game Scoreboard | Total points cannot exceed the number of answered questions |
 
-Each directory includes a TLA+ source file (`.tla`) and a corresponding TLC configuration (`.cfg`).
+Each new example includes a TLA+ specification (`.tla`) and a matching TLC configuration (`.cfg`).
 
-To check the Nonogram model, run from the repository root:
-
-```bash
-cd examples/nonogram-mini
-java -cp "$TLA_TOOLS" tlc2.TLC -config NonogramMini.cfg NonogramMini.tla
-```
-
-To check Team Quest Voting, return to the repository root:
+To check the Rescue Rover example from the repository root:
 
 ```bash
-cd examples/team-quest-voting
-java -cp "$TLA_TOOLS" tlc2.TLC -config TeamQuestVoting.cfg TeamQuestVoting.tla
+cd examples/rescue-rover-mission
+java -cp "$TLA_TOOLS" tlc2.TLC -config RescueRoverMission.cfg RescueRoverMission.tla
 ```
 
-**Modeling scope:** These are abstract rule specifications, not graphical playable games. Nonogram Mini uses a two-by-two grid and row/column clues of one. Domino Chain Game contains three directed tiles, without rotations. Survival Camp has small food and energy limits, without time-dependent hunger. Team Quest Voting assumes atomic public votes without network failures. Keycard Access Puzzle has two permanent keys and two doors. These safety checks alone do not prove the puzzles can always be solved, that players will finish, or that the models represent deployed systems.
+To check the treasure capacity model, start again from the repository root:
 
-**Verification status:** All source/configuration files were committed to GitHub. TLC was not executed for examples 128–132 in this update, so no TLC PASS or state counts are claimed.
+```bash
+cd examples/treasure-weight-limit
+java -cp "$TLA_TOOLS" tlc2.TLC -config TreasureWeightLimit.cfg TreasureWeightLimit.tla
+```
+
+**Scope:** These are small formal rule models, not interactive graphical games or real rover controllers. Trap Disarm uses two preparation flags and one trap. The shop models two players, two items and atomic purchases. The rover moves on a straight three-position track with constant energy consumption. Treasure Weight Limit uses three items and fixed weights. Quiz Game has three questions and Boolean correctness, without answer contents. Safety invariants do not establish fairness or guaranteed completion.
+
+**Verification status:** The source files and TLC configurations were committed to GitHub. TLC was not executed for examples 133–137 during this update. Do not report a TLC PASS until verification runs are recorded.
 
 ## Specification pattern
 
