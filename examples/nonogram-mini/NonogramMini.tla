@@ -1,5 +1,5 @@
 ---------------------------- MODULE NonogramMini ----------------------------
-EXTENDS Naturals
+EXTENDS Naturals, FiniteSets
 
 Rows == 1..2
 Cols == 1..2
@@ -12,6 +12,8 @@ Fill(r,c) ==
   /\ r \in Rows
   /\ c \in Cols
   /\ board[r][c] = "blank"
+  /\ Cardinality({x \in Cols : board[r][x] = "filled"}) = 0
+  /\ Cardinality({x \in Rows : board[x][c] = "filled"}) = 0
   /\ board' = [board EXCEPT ![r][c] = "filled"]
 
 MarkEmpty(r,c) ==
@@ -30,5 +32,7 @@ Solved ==
   /\ board[1][2] = "empty"
   /\ board[2][1] = "empty"
   /\ board[2][2] = "filled"
-NoOverwrite == TRUE
+ClueBound ==
+  /\ \A r \in Rows : Cardinality({x \in Cols : board[r][x] = "filled"}) <= 1
+  /\ \A col \in Cols : Cardinality({x \in Rows : board[x][col] = "filled"}) <= 1
 =============================================================================
