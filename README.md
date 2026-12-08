@@ -156,6 +156,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 140 | [cooperative-pressure-plates](examples/cooperative-pressure-plates) | `CooperativePressurePlates` | Open an escape gate when both players occupy pressure plates | `TypeOK`, `BothPlatesNeeded`, `EscapeNeedsOpen` |
 | 141 | [asteroid-mining-mission](examples/asteroid-mining-mission) | `AsteroidMiningMission` | Mine bounded cargo while retaining fuel to return to base | `TypeOK`, `FuelForReturn`, `CargoBound` |
 | 142 | [puzzle-box-sequence](examples/puzzle-box-sequence) | `PuzzleBoxSequence` | Unlock a box with the required three-button sequence | `TypeOK`, `OpenRequiresSequence` |
+| 143 | [chess-clock](examples/chess-clock) | `ChessClock` | Alternate chess-clock turns with bounded time and timeout decisions | `TypeOK`, `WinnerByTimeout` |
+| 144 | [robot-parcel-handoff](examples/robot-parcel-handoff) | `RobotParcelHandoff` | Transfer a parcel from one robot to another and deliver it | `TypeOK`, `NoLostParcel`, `DeliveryAtDestination` |
+| 145 | [cooperative-bomb-defusal](examples/cooperative-bomb-defusal) | `CooperativeBombDefusal` | Require both players to approve before disarming a timed puzzle | `TypeOK`, `DisarmNeedsBoth`, `ExpiryAtZero`, `DisarmedBeforeExpiry` |
+| 146 | [race-pit-stop](examples/race-pit-stop) | `RacePitStop` | Complete a four-lap race with tire wear and a pit stop | `TypeOK`, `FinishRequiresStop`, `FinishAtLastLap` |
+| 147 | [museum-heist-alarm](examples/museum-heist-alarm) | `MuseumHeistAlarm` | Check whether active security devices trigger an alarm | `TypeOK`, `NoFalseAlarm`, `UndetectedRequiresBoth` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -190,39 +195,39 @@ cd examples/two-phase-commit
 java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 ```
 
-## Game and puzzle TLA+ specifications (examples 83–142)
+## Game and puzzle TLA+ specifications (examples 83–147)
 
-The repository now includes sixty finite-state game, puzzle, and mission examples. The five latest cover robot soccer, submarine exploration, cooperative pressure plates, asteroid mining, and sequence-based puzzle boxes.
+There are now 65 small finite-state game, puzzle, and mission examples. The latest five model a chess clock, two-robot parcel delivery, cooperative timed disarming, racing pit stops, and a museum security puzzle.
 
-### Latest additions (138–142)
+### Latest additions (143–147)
 
 | Example | Model | Checked safety invariant |
 |---|---|---|
-| 138 | Robot Soccer Mini | Scores remain within a bounded range |
-| 139 | Submarine Oxygen Quest | Enough oxygen remains to ascend, and completion requires surfacing with the artifact |
-| 140 | Cooperative Pressure Plates | The gate opens only when both plates are active; escape requires the open gate |
-| 141 | Asteroid Mining Mission | Cargo stays within capacity, with enough fuel to return from the asteroid |
-| 142 | Puzzle Box Sequence | An open box implies the entire code sequence was entered correctly |
+| 143 | Chess Clock | A timeout winner is the opponent of the player whose clock reached zero |
+| 144 | Robot Parcel Handoff | Parcel ownership is accounted for and delivery occurs at the destination |
+| 145 | Cooperative Bomb Defusal | Both players must approve before disarming and expiration occurs at zero |
+| 146 | Race Pit Stop | A finished race requires a prior pit stop and all four laps |
+| 147 | Museum Heist Alarm | An alarm requires artifact removal; undetected removal requires both security systems disabled |
 
-Every directory contains a TLA+ module (`.tla`) and a TLC configuration (`.cfg`).
+Each new example includes a TLA+ specification (`.tla`) and a matching TLC configuration (`.cfg`).
 
-From the repository root, run Submarine Oxygen Quest:
-
-```bash
-cd examples/submarine-oxygen-quest
-java -cp "$TLA_TOOLS" tlc2.TLC -config SubmarineOxygenQuest.cfg SubmarineOxygenQuest.tla
-```
-
-From the repository root, run Asteroid Mining Mission:
+Run Chess Clock from the repository root:
 
 ```bash
-cd examples/asteroid-mining-mission
-java -cp "$TLA_TOOLS" tlc2.TLC -config AsteroidMiningMission.cfg AsteroidMiningMission.tla
+cd examples/chess-clock
+java -cp "$TLA_TOOLS" tlc2.TLC -config ChessClock.cfg ChessClock.tla
 ```
 
-**Modeling scope:** These are small, abstract specifications rather than interactive or deployable software. Soccer models two positions and omits physical ball dynamics. The submarine uses discrete depth and oxygen units, without pressure or equipment faults. Cooperative plates have atomic actions and no timing constraints. Asteroid mining assumes fixed fuel usage and one mining site. The puzzle box has a fixed three-button code and two allowed errors. Checking invariants alone does not establish fairness, winning strategies, or guaranteed progress.
+Run Robot Parcel Handoff separately from the repository root:
 
-**Verification status:** All source files and configurations were committed to GitHub, but TLC was not executed for examples 138–142 in this update. Do not claim TLC PASS without execution logs.
+```bash
+cd examples/robot-parcel-handoff
+java -cp "$TLA_TOOLS" tlc2.TLC -config RobotParcelHandoff.cfg RobotParcelHandoff.tla
+```
+
+**Modeling scope:** These are finite educational specifications, not interactive games or deployable control software. Chess Clock uses abstract time units and does not model chess moves. Robot Parcel Handoff assumes atomic possession transfer at a shared hub. Cooperative Bomb Defusal is a fictional two-approval countdown puzzle, with no physical device modeled. Race Pit Stop has deterministic tire wear and four laps. Museum Heist Alarm represents two Boolean security controls without physical sensors or detection delays. The checked safety invariants do not establish fairness, eventual success, or system suitability.
+
+**Verification status:** Files were committed to GitHub, but TLC has not been executed for examples 143–147 as part of this update. No TLC PASS or state counts are claimed.
 
 ## Specification pattern
 
