@@ -166,6 +166,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 150 | [drone-delivery-checkpoints](examples/drone-delivery-checkpoints) | `DroneDeliveryCheckpoints` | Visit delivery checkpoints while reserving battery for the return trip | `TypeOK`, `DeliveryAfterCheckpoints`, `EnoughBatteryToReturn` |
 | 151 | [turn-based-spell-duel](examples/turn-based-spell-duel) | `TurnBasedSpellDuel` | Exchange spells and recharge mana in a bounded two-player duel | `TypeOK`, `WinnerDefeatsOpponent`, `NoNegativeMana` |
 | 152 | [escape-lab-power-grid](examples/escape-lab-power-grid) | `EscapeLabPowerGrid` | Activate three power circuits before unlocking a laboratory exit | `TypeOK`, `UnlockRequiresAllCircuits`, `EscapeRequiresUnlock` |
+| 153 | [airport-runway-clearance](examples/airport-runway-clearance) | `AirportRunwayClearance` | Grant, occupy, and release one runway for two aircraft | `TypeOK`, `OccupancyRequiresClearance`, `NoRepeatLanding` |
+| 154 | [distributed-barrier](examples/distributed-barrier) | `DistributedBarrier` | Synchronize three workers at a shared barrier | `TypeOK`, `AllArrivedBeforeRelease` |
+| 155 | [api-key-rotation](examples/api-key-rotation) | `ApiKeyRotation` | Prepare, activate, and abort bounded key-version changes | `TypeOK`, `PendingIsNextVersion`, `IdleHasNoPending` |
+| 156 | [parcel-locker](examples/parcel-locker) | `ParcelLocker` | Require access-code issuance before single-parcel retrieval | `TypeOK`, `CollectedRequiresCode`, `NoPrematureIssue`, `RetrievedMeansEmpty` |
+| 157 | [turnstile-ticket-validation](examples/turnstile-ticket-validation) | `TurnstileTicketValidation` | Validate and consume tickets through a single turnstile | `TypeOK`, `UsedTicketsValidated`, `OpenGateValidated` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -202,37 +207,37 @@ java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 
 ## Game and puzzle TLA+ specifications (examples 83–152)
 
-The repository now contains **70** small finite-state game, puzzle, and mission examples. The five newest models cover a space-station airlock, laser tag, drone delivery checkpoints, a turn-based spell duel, and a laboratory power-grid puzzle.
+Seventy finite-state game, puzzle, and mission examples (83–152) cover turn-based games, multiplayer puzzles, rover missions, spacecraft adventures, and resource management. See the catalog above for individual models and invariants.
 
-### Latest additions (148–152)
+## Latest additions (examples 153–157): safety and coordination
 
-| Example | Model | Checked safety invariant |
+Five new examples focus on physical access, synchronization, credential lifecycle, and safe handover. Each folder contains a TLA+ source module (`.tla`) and matching TLC configuration (`.cfg`).
+
+| Example | Model | Main safety property |
 |---|---|---|
-| 148 | Space Station Airlock | The two doors never open together; each door requires a compatible chamber pressure |
-| 149 | Laser Tag Round | Finishing requires two hits and recorded hits cannot exceed ammunition spent |
-| 150 | Drone Delivery Checkpoints | A delivery requires visiting all checkpoints and preserving enough battery to return |
-| 151 | Turn-Based Spell Duel | A winner has defeated the opponent; mana never becomes negative |
-| 152 | Escape Lab Power Grid | All circuits must be active before unlocking; escape requires the unlocked door |
+| 153 | Airport Runway Clearance | Runway occupancy requires a matching clearance and excludes repeat landing |
+| 154 | Distributed Barrier | Release requires arrival by all three workers |
+| 155 | API Key Rotation | Prepared key version is exactly one ahead; idle state has no pending version |
+| 156 | Parcel Locker | Collection requires an issued code and leaves the locker empty |
+| 157 | Turnstile Ticket Validation | A used ticket was validated and an opened gate holds an unused, validated ticket |
 
-Each new example includes a TLA+ specification (`.tla`) and a matching TLC configuration (`.cfg`).
-
-Run the airlock model from the repository root:
+Run the runway model from the repository root:
 
 ```bash
-cd examples/space-station-airlock
-java -cp "$TLA_TOOLS" tlc2.TLC -config SpaceStationAirlock.cfg SpaceStationAirlock.tla
+cd examples/airport-runway-clearance
+java -cp "$TLA_TOOLS" tlc2.TLC -config AirportRunwayClearance.cfg AirportRunwayClearance.tla
 ```
 
-To check Drone Delivery Checkpoints, run separately from the repository root:
+Run the distributed barrier model separately, again from the repository root:
 
 ```bash
-cd examples/drone-delivery-checkpoints
-java -cp "$TLA_TOOLS" tlc2.TLC -config DroneDeliveryCheckpoints.cfg DroneDeliveryCheckpoints.tla
+cd examples/distributed-barrier
+java -cp "$TLA_TOOLS" tlc2.TLC -config DistributedBarrier.cfg DistributedBarrier.tla
 ```
 
-**Modeling scope:** The airlock is a discrete safety-control abstraction, not a physical pressure simulation. Laser Tag represents turn-taking and ammunition without positioning or collision detection. Drone Delivery assumes a straight route and fixed battery cost per movement. Spell Duel uses fixed health, mana, and damage amounts. Escape Lab Power Grid treats circuit activation as atomic, without faults or electrical behavior. The configured invariants are safety checks; they do not establish fairness, eventual completion, or safety of real-world deployments.
+**Modeling limitations:** These are finite teaching models, not deployable systems. Runway operations are atomic and do not model approach separation or weather. The barrier ignores failures and fairness. Key rotation models version states, not cryptographic key material. The parcel locker has a single abstract code-issuance flag and does not authenticate a real recipient. The turnstile uses abstract ticket identities and excludes simultaneous gate access. Invariants do not imply eventual progress.
 
-**Verification status:** The source files and TLC configurations were committed to GitHub. TLC has not been executed for examples 148–152 in this update, so no TLC PASS or explored-state counts are claimed.
+**Verification status:** GitHub commits confirm source and configuration uploads for examples 153–157. TLC has not been run for these additions, so no verification PASS or state counts are claimed.
 
 ## Specification pattern
 
