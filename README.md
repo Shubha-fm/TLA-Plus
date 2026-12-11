@@ -171,6 +171,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 155 | [api-key-rotation](examples/api-key-rotation) | `ApiKeyRotation` | Prepare, activate, and abort bounded key-version changes | `TypeOK`, `PendingIsNextVersion`, `IdleHasNoPending` |
 | 156 | [parcel-locker](examples/parcel-locker) | `ParcelLocker` | Require access-code issuance before single-parcel retrieval | `TypeOK`, `CollectedRequiresCode`, `NoPrematureIssue`, `RetrievedMeansEmpty` |
 | 157 | [turnstile-ticket-validation](examples/turnstile-ticket-validation) | `TurnstileTicketValidation` | Validate and consume tickets through a single turnstile | `TypeOK`, `UsedTicketsValidated`, `OpenGateValidated` |
+| 158 | [reversible-lane-control](examples/reversible-lane-control) | `ReversibleLaneControl` | Reverse a traffic lane only after clearing it of vehicles | `TypeOK`, `EmptyBeforeReversal` |
+| 159 | [ci-release-gate](examples/ci-release-gate) | `CIReleaseGate` | Require fresh test and scan completion before software release | `TypeOK`, `ReleaseNeedsChecks` |
+| 160 | [library-book-loans](examples/library-book-loans) | `LibraryBookLoans` | Borrow and return two books while tracking each reader's outstanding count | `TypeOK`, `CountMatchesHolders` |
+| 161 | [telemetry-ack-tracker](examples/telemetry-ack-tracker) | `TelemetryAckTracker` | Transmit three packets and acknowledge only transmitted messages | `TypeOK`, `AcksRequireTransmission`, `NoQueuedTransmission`, `PacketAccounting` |
+| 162 | [cold-chain-delivery](examples/cold-chain-delivery) | `ColdChainDelivery` | Prevent acceptance of shipments after temperature compromise | `TypeOK`, `NeverAcceptCompromised`, `DeliveredAtDestination` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -209,35 +214,37 @@ java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 
 Seventy finite-state game, puzzle, and mission examples (83–152) cover turn-based games, multiplayer puzzles, rover missions, spacecraft adventures, and resource management. See the catalog above for individual models and invariants.
 
-## Latest additions (examples 153–157): safety and coordination
+## Latest additions (examples 158–162): infrastructure and workflows
 
-Five new examples focus on physical access, synchronization, credential lifecycle, and safe handover. Each folder contains a TLA+ source module (`.tla`) and matching TLC configuration (`.cfg`).
+Five bounded-state models illustrate reversible traffic management, continuous-integration release controls, library loans, packet acknowledgements, and cold-chain shipment acceptance.
 
-| Example | Model | Main safety property |
+| Example | Model | Main checked property |
 |---|---|---|
-| 153 | Airport Runway Clearance | Runway occupancy requires a matching clearance and excludes repeat landing |
-| 154 | Distributed Barrier | Release requires arrival by all three workers |
-| 155 | API Key Rotation | Prepared key version is exactly one ahead; idle state has no pending version |
-| 156 | Parcel Locker | Collection requires an issued code and leaves the locker empty |
-| 157 | Turnstile Ticket Validation | A used ticket was validated and an opened gate holds an unused, validated ticket |
+| 158 | Reversible Lane Control | A switching lane has no vehicles in it |
+| 159 | CI Release Gate | A release requires both tests and scans to have passed for its revision |
+| 160 | Library Book Loans | Recorded outstanding-book counts match actual holdings |
+| 161 | Telemetry ACK Tracker | Every acknowledged packet was transmitted; no packets disappear |
+| 162 | Cold Chain Delivery | An accepted shipment is uncompromised and at the destination |
 
-Run the runway model from the repository root:
+Each directory includes a TLA+ specification (`.tla`) and TLC configuration (`.cfg`).
 
-```bash
-cd examples/airport-runway-clearance
-java -cp "$TLA_TOOLS" tlc2.TLC -config AirportRunwayClearance.cfg AirportRunwayClearance.tla
-```
-
-Run the distributed barrier model separately, again from the repository root:
+Run CI Release Gate from the repository root:
 
 ```bash
-cd examples/distributed-barrier
-java -cp "$TLA_TOOLS" tlc2.TLC -config DistributedBarrier.cfg DistributedBarrier.tla
+cd examples/ci-release-gate
+java -cp "$TLA_TOOLS" tlc2.TLC -config CIReleaseGate.cfg CIReleaseGate.tla
 ```
 
-**Modeling limitations:** These are finite teaching models, not deployable systems. Runway operations are atomic and do not model approach separation or weather. The barrier ignores failures and fairness. Key rotation models version states, not cryptographic key material. The parcel locker has a single abstract code-issuance flag and does not authenticate a real recipient. The turnstile uses abstract ticket identities and excludes simultaneous gate access. Invariants do not imply eventual progress.
+Run Library Book Loans separately from the repository root:
 
-**Verification status:** GitHub commits confirm source and configuration uploads for examples 153–157. TLC has not been run for these additions, so no verification PASS or state counts are claimed.
+```bash
+cd examples/library-book-loans
+java -cp "$TLA_TOOLS" tlc2.TLC -config LibraryBookLoans.cfg LibraryBookLoans.tla
+```
+
+**Modeling limits:** These models abstract away traffic sensors and signal delays, real test or security scan outcomes, library membership and due dates, network loss and retransmission, and actual temperature readings. CI checks are represented by Boolean flags, not executable pipelines. The cold-chain model represents irreversible spoilage, without temperature thresholds. The invariants express limited safety properties and do not prove fairness, eventual completion, or real-world suitability.
+
+**Verification status:** Files are committed to GitHub, but TLC was not run for examples 158–162 in this update. Do not report a TLC PASS without actual execution logs.
 
 ## Specification pattern
 
