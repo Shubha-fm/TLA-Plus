@@ -1,5 +1,5 @@
 --------------------------- MODULE LibraryBookLoans ---------------------------
-EXTENDS Naturals
+EXTENDS Naturals, FiniteSets
 
 Books == {"b1", "b2"}
 Readers == {"alice", "bob"}
