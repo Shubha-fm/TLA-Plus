@@ -201,6 +201,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 185 | [database-schema-migration](examples/database-schema-migration) | `DatabaseSchemaMigration` | Back up, migrate, validate, or roll back a two-version schema | `TypeOK`, `MigrationHasBackup`, `CompleteIsCompatible`, `RollbackRestoresSchema` |
 | 186 | [elevator-overload-interlock](examples/elevator-overload-interlock) | `ElevatorOverloadInterlock` | Bound passenger count and close elevator doors before movement | `TypeOK`, `SafeCapacity`, `DoorClosedWhileMoving` |
 | 187 | [atomic-artifact-publishing](examples/atomic-artifact-publishing) | `AtomicArtifactPublishing` | Validate paper, code, and results before publishing as a single set | `TypeOK`, `ValidationRequiresStaging`, `AtomicPublication`, `PublishedOnlyAfterChecks`, `AbortDoesNotPublish` |
+| 188 | [canary-deployment-monitor](examples/canary-deployment-monitor) | `CanaryDeploymentMonitor` | Promote a canary release only after two checks, or roll back on failure | `TypeOK`, `PromotionRequiresChecks`, `RollbackIsTerminal` |
+| 189 | [rescue-team-dispatch](examples/rescue-team-dispatch) | `RescueTeamDispatch` | Assign two teams to calls without duplicate dispatch or reassignment of resolved calls | `TypeOK`, `ExclusiveDispatch`, `NoResolvedAssignment` |
+| 190 | [federated-round-quorum](examples/federated-round-quorum) | `FederatedRoundQuorum` | Collect client updates and aggregate only when a two-client quorum is reached | `TypeOK`, `AggregateNeedsQuorum` |
+| 191 | [satellite-telemetry-freshness](examples/satellite-telemetry-freshness) | `SatelliteTelemetryFreshness` | Send a satellite command only with recent telemetry | `TypeOK`, `NoFutureSample`, `FreshCommand` |
+| 192 | [water-treatment-quality-gate](examples/water-treatment-quality-gate) | `WaterTreatmentQualityGate` | Release treated water only after filtration and a passing quality test | `TypeOK`, `TestingRequiresFilter`, `ReleaseNeedsQuality` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -239,35 +244,35 @@ java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 
 Seventy finite-state game, puzzle, and mission examples (83–152) cover turn-based games, multiplayer puzzles, rover missions, spacecraft adventures, and resource management. See the catalog above for individual models and invariants.
 
-## Latest additions (examples 183–187): safety and publication workflows
+## Latest additions (examples 188–192): monitoring and safe approvals
 
-Five new bounded-state educational models illustrate infusion-pump interlocks, AI model release decisions, database migrations, elevator overload protection, and atomic research artifact publishing. Each folder includes a `.tla` module and a matching `.cfg` TLC configuration.
+Five new bounded TLA+ models cover staged deployments, rescue-team assignments, federated-learning aggregation, satellite telemetry freshness, and water-treatment release checks. Each folder contains a `.tla` module and a matching TLC `.cfg` file.
 
 | Example | Model | Main safety checks |
 |---|---|---|
-| 183 | Infusion Pump Interlock | Delivery requires prescription, closed door, no active alarm; total dosage remains bounded |
-| 184 | AI Model Release Approval | Deployment requires current safety/fairness flags and a review |
-| 185 | Database Schema Migration | Schema upgrade requires a backup; successful completion is compatible; rollback restores v1 |
-| 186 | Elevator Overload Interlock | Occupancy never exceeds capacity and movement requires a closed door |
-| 187 | Atomic Artifact Publishing | Validated files were staged and publishing happens all at once or not at all |
+| 188 | Canary Deployment Monitor | Promotion requires two completed checks and rollback is terminal |
+| 189 | Rescue Team Dispatch | Teams do not share an active call and resolved calls are no longer assigned |
+| 190 | Federated Round Quorum | Aggregation requires updates from at least two distinct clients |
+| 191 | Satellite Telemetry Freshness | Command issuance requires telemetry at most one logical tick old |
+| 192 | Water Treatment Quality Gate | Water release requires filtration and a passing quality test |
 
-Run the infusion-pump example from the repository root:
-
-```bash
-cd examples/infusion-pump-interlock
-java -cp "$TLA_TOOLS" tlc2.TLC -config InfusionPumpInterlock.cfg InfusionPumpInterlock.tla
-```
-
-Run the atomic-artifact example separately from the repository root:
+Run Canary Deployment Monitor from the repository root:
 
 ```bash
-cd examples/atomic-artifact-publishing
-java -cp "$TLA_TOOLS" tlc2.TLC -config AtomicArtifactPublishing.cfg AtomicArtifactPublishing.tla
+cd examples/canary-deployment-monitor
+java -cp "$TLA_TOOLS" tlc2.TLC -config CanaryDeploymentMonitor.cfg CanaryDeploymentMonitor.tla
 ```
 
-**Modeling limits:** These are finite-state learning examples, not production implementations. The pump model uses discrete dose units and does not represent medical dosing decisions or hardware failures. AI release checks are Boolean completion flags, not quantitative verification or fairness proofs. Database migration assumes a reliable backup, and elevator control does not simulate dynamics or sensors. Artifact publication is an abstract atomic transition without network or storage failures. These safety invariants do not establish liveness, fairness, certification, or deployment suitability.
+Run Satellite Telemetry Freshness separately from the repository root:
 
-**Verification status:** Files have been committed to GitHub. TLC has not been executed for examples 183–187 in this update, so no model-checker PASS or state counts are claimed.
+```bash
+cd examples/satellite-telemetry-freshness
+java -cp "$TLA_TOOLS" tlc2.TLC -config SatelliteTelemetryFreshness.cfg SatelliteTelemetryFreshness.tla
+```
+
+**Modeling limits:** These are finite-state educational models. Canary checks are abstract successful events, not measured service health. Rescue dispatch does not model response times, team capabilities, or communications failures. Federated Round Quorum checks the minimum client-update count, not training convergence or privacy. Telemetry freshness uses logical ticks and does not model transmission delay or clock synchronization. Water-treatment quality is a symbolic pass/fail result, not chemical or microbiological evidence. The configured invariants express limited safety properties, not progress, fairness, or real-world certification.
+
+**Verification status:** Source files and configurations have been committed to GitHub. TLC was not executed for examples 188–192 during this update, so no model-checker PASS or state counts are claimed.
 
 ## Specification pattern
 
