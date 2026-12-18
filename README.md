@@ -206,6 +206,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 190 | [federated-round-quorum](examples/federated-round-quorum) | `FederatedRoundQuorum` | Collect client updates and aggregate only when a two-client quorum is reached | `TypeOK`, `AggregateNeedsQuorum` |
 | 191 | [satellite-telemetry-freshness](examples/satellite-telemetry-freshness) | `SatelliteTelemetryFreshness` | Send a satellite command only with recent telemetry | `TypeOK`, `NoFutureSample`, `FreshCommand` |
 | 192 | [water-treatment-quality-gate](examples/water-treatment-quality-gate) | `WaterTreatmentQualityGate` | Release treated water only after filtration and a passing quality test | `TypeOK`, `TestingRequiresFilter`, `ReleaseNeedsQuality` |
+| 193 | [autonomous-vehicle-fallback](examples/autonomous-vehicle-fallback) | `AutonomousVehicleFallback` | Enter a braked fallback mode on hazard detection | `TypeOK`, `HazardForcesFallback`, `FallbackHasBrake`, `AutonomyExcludesHazard` |
+| 194 | [data-pipeline-lineage](examples/data-pipeline-lineage) | `DataPipelineLineage` | Preserve provenance across ingestion, validation, transformation, and publishing | `TypeOK`, `LineagePreserved` |
+| 195 | [railway-maintenance-lockout](examples/railway-maintenance-lockout) | `RailwayMaintenanceLockout` | Exclude train occupancy and permissive signals during track maintenance | `TypeOK`, `MaintenanceExcludesTrains`, `MaintenanceBlocksSignal`, `TrainOccupancyStopsSignal` |
+| 196 | [payment-refund-once](examples/payment-refund-once) | `PaymentRefundOnce` | Refund charged payments at most once and conserve outstanding balance | `TypeOK`, `OnlyChargedRefunded`, `BalanceMatchesOutstanding` |
+| 197 | [ml-drift-response](examples/ml-drift-response) | `MLDriftResponse` | Gate replacement-model deployment after a drift event on testing and approval | `TypeOK`, `DeploymentNeedsApproval`, `ApprovalNeedsTesting` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -244,35 +249,35 @@ java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 
 Seventy finite-state game, puzzle, and mission examples (83–152) cover turn-based games, multiplayer puzzles, rover missions, spacecraft adventures, and resource management. See the catalog above for individual models and invariants.
 
-## Latest additions (examples 188–192): monitoring and safe approvals
+## Latest additions (examples 193–197): control safety and data integrity
 
-Five new bounded TLA+ models cover staged deployments, rescue-team assignments, federated-learning aggregation, satellite telemetry freshness, and water-treatment release checks. Each folder contains a `.tla` module and a matching TLC `.cfg` file.
+Five bounded educational models cover autonomous-vehicle fallback, data lineage, railway maintenance lockout, payment-refund accounting, and ML drift-response approvals. Each directory includes a TLA+ source file (`.tla`) and a corresponding TLC configuration (`.cfg`).
 
-| Example | Model | Main safety checks |
+| Example | Model | Main safety invariant |
 |---|---|---|
-| 188 | Canary Deployment Monitor | Promotion requires two completed checks and rollback is terminal |
-| 189 | Rescue Team Dispatch | Teams do not share an active call and resolved calls are no longer assigned |
-| 190 | Federated Round Quorum | Aggregation requires updates from at least two distinct clients |
-| 191 | Satellite Telemetry Freshness | Command issuance requires telemetry at most one logical tick old |
-| 192 | Water Treatment Quality Gate | Water release requires filtration and a passing quality test |
+| 193 | Autonomous Vehicle Fallback | A detected hazard forces the fallback state with braking engaged |
+| 194 | Data Pipeline Lineage | Published batches were transformed, validated, and ingested |
+| 195 | Railway Maintenance Lockout | Maintenance excludes trains and enforces a stop signal |
+| 196 | Payment Refund Once | Refunded payments were charged and the outstanding balance equals unrefunded charges |
+| 197 | ML Drift Response | A replacement deployment requires both testing and approval |
 
-Run Canary Deployment Monitor from the repository root:
-
-```bash
-cd examples/canary-deployment-monitor
-java -cp "$TLA_TOOLS" tlc2.TLC -config CanaryDeploymentMonitor.cfg CanaryDeploymentMonitor.tla
-```
-
-Run Satellite Telemetry Freshness separately from the repository root:
+Run the autonomous-vehicle example from the repository root:
 
 ```bash
-cd examples/satellite-telemetry-freshness
-java -cp "$TLA_TOOLS" tlc2.TLC -config SatelliteTelemetryFreshness.cfg SatelliteTelemetryFreshness.tla
+cd examples/autonomous-vehicle-fallback
+java -cp "$TLA_TOOLS" tlc2.TLC -config AutonomousVehicleFallback.cfg AutonomousVehicleFallback.tla
 ```
 
-**Modeling limits:** These are finite-state educational models. Canary checks are abstract successful events, not measured service health. Rescue dispatch does not model response times, team capabilities, or communications failures. Federated Round Quorum checks the minimum client-update count, not training convergence or privacy. Telemetry freshness uses logical ticks and does not model transmission delay or clock synchronization. Water-treatment quality is a symbolic pass/fail result, not chemical or microbiological evidence. The configured invariants express limited safety properties, not progress, fairness, or real-world certification.
+Run Payment Refund Once separately from the repository root:
 
-**Verification status:** Source files and configurations have been committed to GitHub. TLC was not executed for examples 188–192 during this update, so no model-checker PASS or state counts are claimed.
+```bash
+cd examples/payment-refund-once
+java -cp "$TLA_TOOLS" tlc2.TLC -config PaymentRefundOnce.cfg PaymentRefundOnce.tla
+```
+
+**Modeling limits:** These are finite-state teaching models, not production-ready systems. The vehicle fallback model uses atomic hazard detection and ignores sensor latency and braking dynamics. The lineage model tracks two symbolic batches without storage faults or content-level validation. The railway lockout omits approach distances and train braking. The refund model uses fixed unit payments and no external payment processor. The drift model represents test and approval events without drift metrics, model accuracy, or fairness assessment. Safety invariants do not prove eventual progress, real-world safety, or regulatory compliance.
+
+**Verification status:** All source and configuration files were committed to GitHub, but TLC was not executed for examples 193–197 in this update. No TLC PASS or state counts are claimed.
 
 ## Specification pattern
 
