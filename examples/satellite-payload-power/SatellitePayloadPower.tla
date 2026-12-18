@@ -25,7 +25,7 @@ DisablePayload ==
 
 PayloadTick ==
   /\ payloadOn
-  /\ charge > SafeReserve + 1
+  /\ charge > SafeReserve + 2
   /\ charge' = charge - 1
   /\ UNCHANGED <<payloadOn, eclipse>>
 
