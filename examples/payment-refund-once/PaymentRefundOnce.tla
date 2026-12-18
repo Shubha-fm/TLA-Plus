@@ -1,5 +1,5 @@
 --------------------------- MODULE PaymentRefundOnce ---------------------------
-EXTENDS Naturals
+EXTENDS Naturals, FiniteSets
 
 Payments == {"p1", "p2"}
 VARIABLES charged, refunded, balance
