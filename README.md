@@ -216,6 +216,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 200 | [satellite-payload-power](examples/satellite-payload-power) | `SatellitePayloadPower` | Protect spacecraft power reserves and disable payloads during eclipse | `TypeOK`, `ReserveProtected`, `NoPayloadInEclipse`, `PoweredPayload` |
 | 201 | [one-person-one-ballot](examples/one-person-one-ballot) | `OnePersonOneBallot` | Record one ballot per voter and keep candidate tallies consistent | `TypeOK`, `TallyMatchesVotes`, `AtMostOnePerVoter` |
 | 202 | [firmware-attestation-gate](examples/firmware-attestation-gate) | `FirmwareAttestationGate` | Require current-version firmware attestation before service activation | `TypeOK`, `ServiceNeedsCurrentAttestation`, `NoFutureAttestation` |
+| 203 | [aircraft-fuel-reserve](examples/aircraft-fuel-reserve) | `AircraftFuelReserve` | Preserve an aircraft fuel reserve during bounded flight steps | `TypeOK`, `FuelReserve`, `ArrivalRequiresLanding`, `FlightRequiresReserve` |
+| 204 | [data-retention-legal-hold](examples/data-retention-legal-hold) | `DataRetentionLegalHold` | Delete expired records only when legal holds have been released | `TypeOK`, `NoHeldRecordDeleted`, `StorageAccounting`, `DeletionRequiresExpiry` |
+| 205 | [service-dependency-startup](examples/service-dependency-startup) | `ServiceDependencyStartup` | Start and stop database, API, and frontend services in dependency order | `TypeOK`, `DependenciesSatisfied`, `DisjointServiceStates` |
+| 206 | [robot-narrow-passage](examples/robot-narrow-passage) | `RobotNarrowPassage` | Coordinate two robots through a single-occupancy corridor | `TypeOK`, `ExclusiveOccupancy`, `NoDuplicateVisits`, `EveryRobotAccounted` |
+| 207 | [bounded-retry-backoff](examples/bounded-retry-backoff) | `BoundedRetryBackoff` | Bound request attempts and require logical time before retries | `TypeOK`, `FailureAtLimit`, `SuccessAfterAttempt`, `NoOverRetry` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -254,35 +259,35 @@ java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 
 Seventy finite-state game, puzzle, and mission examples (83–152) cover turn-based games, multiplayer puzzles, rover missions, spacecraft adventures, and resource management. See the catalog above for individual models and invariants.
 
-## Latest additions (examples 198–202): approval and resource safety
+## Latest additions (examples 203–207): safety and protocol coordination
 
-The catalog now reaches **202** bounded TLA+ examples. Five new models cover human oversight of AI decisions, multi-tenant resource quotas, satellite payload power, ballot accounting, and firmware attestation. Each example has a TLA+ specification (`.tla`) and a TLC configuration (`.cfg`).
+The catalog now contains **207** bounded TLA+ examples. The five latest models address fuel-reserve protection, records under legal hold, dependency-aware service startup, single-occupancy robot passage, and bounded retries with backoff. Each folder includes a TLA+ module (`.tla`) and TLC configuration (`.cfg`).
 
-| Example | Model | Safety properties |
+| Example | Model | Safety invariants |
 |---|---|---|
-| 198 | AI Human Override | Execution requires both an AI proceed recommendation and human approval; veto prevents execution |
-| 199 | Multi-Tenant Quota | Per-tenant quotas are respected and allocated plus free capacity remains constant |
-| 200 | Satellite Payload Power | Battery charge retains a safe reserve, and payloads are disabled during eclipse |
-| 201 | One Person One Ballot | Candidate tallies match recorded votes and each voter has only one recorded choice |
-| 202 | Firmware Attestation Gate | Service activation requires attestation of the current installed firmware version |
+| 203 | Aircraft Fuel Reserve | Aircraft fuel remains above the required reserve; completed flights are landed |
+| 204 | Data Retention Legal Hold | Held records are not deleted, record accounting is preserved, and deletion requires expiry |
+| 205 | Service Dependency Startup | A running frontend requires the API, and a running API requires the database |
+| 206 | Robot Narrow Passage | At most one robot occupies the corridor and both robots remain accounted for |
+| 207 | Bounded Retry Backoff | The request has at most three attempts and a terminal failure uses all three |
 
-Run AI Human Override from the repository root:
-
-```bash
-cd examples/ai-human-override
-java -cp "$TLA_TOOLS" tlc2.TLC -config AIHumanOverride.cfg AIHumanOverride.tla
-```
-
-Run Satellite Payload Power separately, starting again from the repository root:
+Run Aircraft Fuel Reserve from the repository root:
 
 ```bash
-cd examples/satellite-payload-power
-java -cp "$TLA_TOOLS" tlc2.TLC -config SatellitePayloadPower.cfg SatellitePayloadPower.tla
+cd examples/aircraft-fuel-reserve
+java -cp "$TLA_TOOLS" tlc2.TLC -config AircraftFuelReserve.cfg AircraftFuelReserve.tla
 ```
 
-**Modeling limits:** These are finite-state teaching examples, not production systems. Human oversight is abstracted as approve/veto choices, without identity validation or interfaces. Resource quotas represent atomic allocations without distributed races. Satellite power is modeled in discrete units, without orbital dynamics or electrical losses. Ballot recording does not address voter authentication, secrecy, or coercion. Firmware attestation is a symbolic version record, not cryptographic evidence. Safety invariants alone do not prove progress, fairness, or operational suitability.
+Run Bounded Retry Backoff separately from the repository root:
 
-**Verification status:** Source and configuration files were committed to GitHub. TLC was not executed for examples 198–202 during this update, so no model-checker PASS or explored-state counts are claimed.
+```bash
+cd examples/bounded-retry-backoff
+java -cp "$TLA_TOOLS" tlc2.TLC -config BoundedRetryBackoff.cfg BoundedRetryBackoff.tla
+```
+
+**Modeling limits:** These are finite educational specifications, not deployed system implementations. Aircraft Fuel Reserve uses discrete fuel units and does not model weather, distance, or emergency diversions. Data Retention Legal Hold represents logical storage and deletion, not legal compliance or physical erasure. Service Dependency Startup assumes atomic actions and does not model crash recovery. Robot Narrow Passage represents exclusive occupancy without collision dynamics or scheduling fairness. Bounded Retry Backoff uses logical ticks rather than real-time clocks and does not model network behavior. Safety invariants alone do not prove eventual progress.
+
+**Verification status:** Source and configuration files were committed to GitHub. TLC was not executed for examples 203–207 during this update, so no TLC PASS or state counts are claimed.
 
 ## Specification pattern
 
