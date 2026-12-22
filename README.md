@@ -226,6 +226,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 210 | [railway-axle-counter](examples/railway-axle-counter) | `RailwayAxleCounter` | Interlock track signals using bounded axle entry and exit counts | `TypeOK`, `NoMoreExitsThanEntries`, `ClearSignalOnlyWhenEmpty` |
 | 211 | [dual-channel-actuator](examples/dual-channel-actuator) | `DualChannelActuator` | Require two independent channel approvals and support emergency shutdown | `TypeOK`, `ActivationNeedsBoth`, `EmergencyForcesOff` |
 | 212 | [experiment-artifact-release](examples/experiment-artifact-release) | `ExperimentArtifactRelease` | Save and verify code, configuration, and results before release | `TypeOK`, `OnlySavedArtifactsVerified`, `ReleaseNeedsAllChecks` |
+| 213 | [medical-sample-custody](examples/medical-sample-custody) | `MedicalSampleCustody` | Seal, transport, receive, and test a sample through a bounded custody workflow | `TypeOK`, `SealedInTransit`, `LabReceptionLogged`, `TestingRequiresCustody` |
+| 214 | [single-use-password-reset](examples/single-use-password-reset) | `SingleUsePasswordReset` | Issue and consume a bounded, expiring one-use password-reset token | `TypeOK`, `ValidNotExpired`, `UsedCannotBeValid`, `ChangeRequiresUse` |
+| 215 | [warehouse-recall-quarantine](examples/warehouse-recall-quarantine) | `WarehouseRecallQuarantine` | Quarantine or dispose of recalled batches without shipping them | `TypeOK`, `NoRecalledShipments`, `NoStockedShipments` |
+| 216 | [robot-zone-reservation](examples/robot-zone-reservation) | `RobotZoneReservation` | Coordinate three robots through a single-reservation zone | `TypeOK`, `NoDuplicateRobot`, `AllRobotsAccounted` |
+| 217 | [flood-sensor-voting-gate](examples/flood-sensor-voting-gate) | `FloodSensorVotingGate` | Open a flood-control gate after a two-sensor vote and absent manual lock | `TypeOK`, `OpeningRequiresQuorum`, `LockPreventsOpening` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -264,35 +269,35 @@ java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 
 Seventy finite-state game, puzzle, and mission examples (83–152) cover turn-based games, multiplayer puzzles, rover missions, spacecraft adventures, and resource management. See the catalog above for individual models and invariants.
 
-## Latest additions (examples 208–212): safety and reproducibility
+## Latest additions (examples 213–217): custody, access, and safety
 
-The catalog now contains **212** bounded TLA+ examples. The five latest models cover access-token expiry, an abstract distributed snapshot, railway axle counting, dual-channel actuator controls, and reproducible experiment artifact release. Each example folder includes a TLA+ module (`.tla`) and matching TLC configuration (`.cfg`).
+The repository catalog now contains **217** bounded TLA+ examples. The newest five illustrate medical sample custody, expiring single-use password-reset tokens, warehouse recall quarantine, exclusive robot zone reservations, and flood-control sensor voting. Every example directory includes a TLA+ specification (`.tla`) and matching TLC configuration (`.cfg`).
 
-| Example | Model | Checked safety property |
+| Example | Model | Main checked safety property |
 |---|---|---|
-| 208 | Access Token Expiry | Active tokens have not expired, and uses remain bounded |
-| 209 | Distributed Snapshot Cut | Received message count never exceeds sent count; completion requires both nodes recorded |
-| 210 | Railway Axle Counter | Exit counts never exceed entry counts; a clear signal requires matched counts |
-| 211 | Dual Channel Actuator | Activation requires both channel approvals; emergency state forces shutdown |
-| 212 | Experiment Artifact Release | Every verified artifact was saved, and release requires verification of all artifacts |
+| 213 | Medical Sample Custody | A transported sample is sealed; testing requires laboratory receipt and logging |
+| 214 | Single-Use Password Reset | A token remains valid only before expiry and is invalid after use |
+| 215 | Warehouse Recall Quarantine | Recalled batches are not shipped and shipped batches are no longer stocked |
+| 216 | Robot Zone Reservation | One robot holds the zone at a time; all three remain accounted for |
+| 217 | Flood Sensor Voting Gate | Gate opening requires two alarm votes and cannot coexist with a manual lock |
 
-Run Access Token Expiry from the repository root:
-
-```bash
-cd examples/access-token-expiry
-java -cp "$TLA_TOOLS" tlc2.TLC -config AccessTokenExpiry.cfg AccessTokenExpiry.tla
-```
-
-Run Dual Channel Actuator separately from the repository root:
+Run the medical sample example from the repository root:
 
 ```bash
-cd examples/dual-channel-actuator
-java -cp "$TLA_TOOLS" tlc2.TLC -config DualChannelActuator.cfg DualChannelActuator.tla
+cd examples/medical-sample-custody
+java -cp "$TLA_TOOLS" tlc2.TLC -config MedicalSampleCustody.cfg MedicalSampleCustody.tla
 ```
 
-**Modeling limits:** These are small teaching abstractions, not production implementations. Access-token expiry uses logical ticks without authentication or clock skew. Distributed Snapshot Cut checks aggregate message accounting and node-record completion, but does *not* implement the Chandy–Lamport protocol or establish a consistent distributed snapshot. Railway Axle Counter omits sensor faults and train dynamics. Dual Channel Actuator assumes atomic channel approvals without common-cause failures. Experiment Artifact Release tracks abstract saved and verified flags, not content hashes or reproducibility proof. Safety invariants do not establish liveness, fairness, or deployed-system suitability.
+Run the flood gate voting model separately from the repository root:
 
-**Verification status:** All source files and TLC configurations were committed to GitHub, but TLC has not been executed for examples 208–212 in this update. Do not claim a TLC PASS or state counts without model-checker execution.
+```bash
+cd examples/flood-sensor-voting-gate
+java -cp "$TLA_TOOLS" tlc2.TLC -config FloodSensorVotingGate.cfg FloodSensorVotingGate.tla
+```
+
+**Modeling limits:** These are abstract, bounded teaching examples rather than deployable systems. Medical sample custody does not authenticate couriers or track temperatures. Password reset uses logical time and does not model cryptographic token security or user authentication. Warehouse recall has three symbolic batches and no asynchronous dispatches. Robot zone reservation assumes atomic acquisition and does not model collision dynamics or fairness. Flood sensor voting uses persistent Boolean votes, without sensor faults, freshness checks or hydraulic dynamics. Safety invariants alone do not establish eventual completion or operational certification.
+
+**Verification status:** The new modules and configurations were committed to GitHub. TLC was not executed for examples 213–217 in this update, so no TLC PASS or state counts are claimed.
 
 ## Specification pattern
 
