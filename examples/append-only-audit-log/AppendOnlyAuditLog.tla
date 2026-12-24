@@ -11,7 +11,7 @@ Init ==
   /\ sealed = FALSE
   /\ exported = FALSE
 
-Append(e) ==
+AppendEvent(e) ==
   /\ e \in Events
   /\ ~sealed
   /\ Len(log) < MaxEntries
@@ -29,7 +29,7 @@ Export ==
   /\ exported' = TRUE
   /\ UNCHANGED <<log, sealed>>
 
-Next == (\E e \in Events : Append(e)) \/ Seal \/ Export
+Next == (\E e \in Events : AppendEvent(e)) \/ Seal \/ Export
 Spec == Init /\ [][Next]_vars
 
 TypeOK ==
