@@ -246,6 +246,11 @@ This repository focuses on **writing TLA+ specifications**. Model-checking algor
 | 230 | [read-replica-freshness](examples/read-replica-freshness) | `ReadReplicaFreshness` | Replicate primary database versions and gate strict reads on synchronization | `TypeOK`, `ReplicaNeverAhead`, `ReadNeverFromFuture` |
 | 231 | [stairwell-evacuation-flow](examples/stairwell-evacuation-flow) | `StairwellEvacuationFlow` | Coordinate three evacuees through a capacity-limited stairwell | `TypeOK`, `StairwellCapacity`, `DisjointPositions`, `PeopleAccounted` |
 | 232 | [dataset-version-freeze](examples/dataset-version-freeze) | `DatasetVersionFreeze` | Validate and freeze a dataset revision before training | `TypeOK`, `FrozenVersionValidated`, `TrainingUsesFrozenData` |
+| 233 | [ml-inference-budget](examples/ml-inference-budget) | `MLInferenceBudget` | Bound inference requests and apply a risk-triggered request guard | `TypeOK`, `CallsWithinBudget`, `ServedEqualsCalls` |
+| 234 | [fenced-job-ownership](examples/fenced-job-ownership) | `FencedJobOwnership` | Give job owners increasing epochs and require a matching token for completion | `TypeOK`, `OwnerHasEpoch`, `CompletionHasOwner` |
+| 235 | [laboratory-containment-door](examples/laboratory-containment-door) | `LaboratoryContainmentDoor` | Interlock a laboratory airlock and require decontamination before opening the inner door | `TypeOK`, `NeverBothDoorsOpen`, `InnerNeedsDecontamination` |
+| 236 | [ev-charger-fault-isolation](examples/ev-charger-fault-isolation) | `EVChargerFaultIsolation` | Enforce a disconnected contactor after charging faults | `TypeOK`, `FaultIsolatesPower`, `PowerRequiresPlug` |
+| 237 | [checkpoint-hash-validation](examples/checkpoint-hash-validation) | `CheckpointHashValidation` | Restore only a checkpoint marked as validated for the copied version | `TypeOK`, `CheckedWasCopied`, `RestoreNeedsValidatedCopy` |
 
 **Model scope:** The producer-consumer example abstracts away item identities and process interleavings. The token-ring example stores only the current token holder. The queue example uses identical `"job"` items. The bank-transfer example assumes atomic transfers. The two-phase commit example models coordinator decision logic, not networking, message loss, crashes, or recovery. The elevator example checks bounded floors and door states, and allows motion only with the door closed. The retry example abstracts away elapsed time. The dining philosophers model acquires both forks atomically and does not model starvation or actual fork-by-fork locking. The leader-election model selects the highest active identifier atomically and does not implement an election message protocol. The railway crossing is a single-train abstraction with no sensor delays. The readers-writers model does not guarantee fairness. The message channel omits message loss and delivery failures. The distributed lock assumes atomic acquire and release without network failures or starvation guarantees. The cache-invalidation model uses a single source version and one cache. Sensor readings update their alarm atomically. The intersection controller omits timing and pedestrian signals. The parking lot tracks three named cars and a bounded capacity. The rate limiter treats windows as nondeterministic resets without wall-clock time. The scheduler runs at most one job and does not address starvation. The access-control model revokes an active session immediately. The recovery model assumes atomic backup and recovery, with no partial writes. The handshake uses reliable atomic messages with no timeouts. Inventory operations are unit-sized and atomic. Battery charging is discrete and omits thermal behavior. Replica synchronization uses monotonic versions without network loss or conflicts. The pedestrian model omits amber phases and timing constraints. The thermostat model uses discrete temperature steps and has no timed environment. Quorum approval assumes one vote per named voter and no distributed messages. The bounded pipeline has one processing slot and no job identities. File locking models shared readers and a single writer, but omits fairness and file contents. Deployment rollback treats testing, promotion, and rollback as atomic actions and does not model partial deployment. The circuit breaker models discrete failure counts and recovery probes without real service calls. Rover obstacle detection and braking are atomic, so sensor latency is not represented. Lease time advances in abstract ticks without clock drift. The watchdog models heartbeat resets but not message loss. Round-robin scheduling assumes one atomic step per turn, with no task execution time or fairness proof. Payment escrow assumes atomic financial transfers. API idempotency assumes a durable processed-ID set and counts effects rather than executing them. Emergency stop is an atomic logical latch without actuator delay. Broadcast models one publication and no delivery loss. Satellite separation uses one-dimensional positions and discrete unit moves, not orbital dynamics or continuous collision checking. The railway platform is a one-track, single-platform abstraction. Transaction commitment is atomic, without crash recovery or distributed participants. Sensor readings and gate decisions are updated together, with no sensor latency. The event log omits durable storage and concurrent writers. The drone model is one-dimensional, with no weather, dynamics, or GPS uncertainty. The two-factor login model assumes trusted successful checks and omits credential expiry. The water tank uses discrete fill and drain steps, without sensor faults. Resource allocation is atomic and does not model queues or starvation. Firmware verification is an abstract step without cryptographic checks or power failures. The train-signal model covers one railway block with atomic train entry and exit, not train braking or signaling delays. The charging station models atomic port allocation rather than physical electrical charging. The railway switch assumes instantaneous route locking and train passage without interlocking sensor faults. Feature rollout uses a discrete stage counter and atomic failure detection. Warehouse motion is one-dimensional without collisions or energy costs. Medical triage models patient accounting and single-patient treatment, not clinical priority or decisions. The spacecraft command gate represents a Boolean assessment without assessing its accuracy or freshness over real time. Railway route reservation abstracts away points, track geometry and multiple blocks. The approval workflow uses atomic decisions, not a real approval system. Checkpoint recovery models saved integer progress but not file integrity. Packet acknowledgements omit network latency and packet identities. The object-isolation example models only two objects and version-linked assessments. The satellite release model treats assessment outcomes as trusted Boolean inputs and does not model orbital dynamics. The dependency scheduler has three tasks and no parallel execution times. The elevator recalls to floor zero through abstract motion, without modeling braking or sensor failures. Message deduplication uses durable sets and no crash or message-loss behavior. The shared-corridor example assumes atomic robot entry and exit. The three-sensor voting model does not account for correlated sensor failures. Satellite contact windows represent logical open/close events rather than orbital visibility calculations or bandwidth limits. Permission revocation invalidates sessions atomically without distributed cache propagation. Traffic incidents trigger immediate lane closure and omit human reaction time and traffic flow. Spacecraft safe mode models immediate payload shutdown and idealized charging. The configuration example counts acknowledgements without modeling network partitions or leader terms. Robot motion is one-dimensional and each step consumes one unit of energy. Atomic file replacement omits disk failures and persistence semantics. The worker pool uses atomic starts and completions and does not check starvation. The five game examples model finite rule systems without rendering, player input devices, game AI, or networking. These choices deliberately keep the teaching models small.
 
@@ -284,35 +289,35 @@ java -cp "$TLA_TOOLS" tlc2.TLC -config TwoPhaseCommit.cfg TwoPhaseCommit.tla
 
 Seventy finite-state game, puzzle, and mission examples (83–152) cover turn-based games, multiplayer puzzles, rover missions, spacecraft adventures, and resource management. See the catalog above for individual models and invariants.
 
-## Latest additions (examples 228–232): coordination and version safety
+## Latest additions (examples 233–237): safety interlocks and verified workflow gates
 
-The catalog now has **232** bounded TLA+ examples. The latest additions cover drone geofence access, satellite uplink sequencing, database replica freshness, stairwell evacuation, and reproducible dataset freezing. Each directory includes a TLA+ module (`.tla`) and a TLC configuration (`.cfg`).
+The catalog now contains **237** bounded TLA+ examples. The five new models cover inference request budgets, job-ownership fencing, laboratory containment interlocks, electrical fault isolation, and checkpoint validation. Each example includes a `.tla` specification and matching `.cfg` file.
 
-| Example | Model | Main safety check |
+| Example | Model | Main checked invariant |
 |---|---|---|
-| 228 | Drone Geofence Reentry | Restricted-zone flight requires a permit; landing turns motors off |
-| 229 | Satellite Uplink Sequence | Acknowledgements advance in sequence and pending commands match the expected number |
-| 230 | Read Replica Freshness | Replica versions never exceed primary versions; strict reads are served only when synchronized |
-| 231 | Stairwell Evacuation Flow | At most two evacuees occupy the stairwell; all people are accounted for |
-| 232 | Dataset Version Freeze | Training begins only for the currently validated and frozen dataset revision |
+| 233 | ML Inference Budget | The per-window request count stays within its bound and served count matches calls |
+| 234 | Fenced Job Ownership | A current owner has a positive epoch and a completed job retains an owner |
+| 235 | Laboratory Containment Door | The inner and outer doors are never simultaneously open; inner-door opening requires decontamination |
+| 236 | EV Charger Fault Isolation | Faults force the contactor open and energized contactors require a plugged-in charger without a fault |
+| 237 | Checkpoint Hash Validation | Restore requires a checkpoint tagged as validated for the copied revision |
 
-Run Satellite Uplink Sequence from the repository root:
-
-```bash
-cd examples/satellite-uplink-sequence
-java -cp "$TLA_TOOLS" tlc2.TLC -config SatelliteUplinkSequence.cfg SatelliteUplinkSequence.tla
-```
-
-Run Dataset Version Freeze separately from the repository root:
+To run the laboratory containment example from the repository root:
 
 ```bash
-cd examples/dataset-version-freeze
-java -cp "$TLA_TOOLS" tlc2.TLC -config DatasetVersionFreeze.cfg DatasetVersionFreeze.tla
+cd examples/laboratory-containment-door
+java -cp "$TLA_TOOLS" tlc2.TLC -config LaboratoryContainmentDoor.cfg LaboratoryContainmentDoor.tla
 ```
 
-**Modeling limits:** These are finite educational models, not operational controllers. Drone Geofence Reentry assumes atomic authorization and ignores navigation accuracy. Satellite Uplink Sequence abstracts away packet loss, retries, and authentication. Read Replica Freshness uses numerical revisions and does not model replication delay or concurrent write transactions. Stairwell Evacuation Flow omits physical motion and fairness. Dataset Version Freeze models validation and data immutability as symbolic workflow steps rather than content-hash verification. The stated invariants do not prove eventual completion, fault tolerance, or real-world suitability.
+To run the job-ownership example separately from the repository root:
 
-**Verification status:** The new specification and configuration files were committed to GitHub. TLC was not executed for examples 228–232 in this update, so no TLC PASS or state counts are claimed.
+```bash
+cd examples/fenced-job-ownership
+java -cp "$TLA_TOOLS" tlc2.TLC -config FencedJobOwnership.cfg FencedJobOwnership.tla
+```
+
+**Modeling limits:** These are bounded educational abstractions, not production-ready safety cases. ML inference risk is a logical counter, not a calibrated risk measurement. Fenced Job Ownership checks owner and epoch values but does not model an external storage system that rejects stale writes. Laboratory containment does not represent air pressure or contamination measurements. EV charger faults are atomic logical events without electrical transients. Checkpoint validation is a symbolic flag and does not compute or compare cryptographic hashes despite the model name. These invariants alone do not prove fault tolerance, liveness, or real-world safety.
+
+**Verification status:** The new source files and configurations were committed to GitHub. TLC was not executed for examples 233–237 in this update, so no model-checker PASS or state counts are claimed.
 
 ## Specification pattern
 
